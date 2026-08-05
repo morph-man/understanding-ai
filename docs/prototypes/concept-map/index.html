@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Simplifying AI — Concept Map Prototype (P2 · wayfinder #29)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2;
+  --cream-2: #F2EDE3;
+  --ink: #241C15;
+  --ink-soft: #5B524A;
+  --ink-faint: #8A7E72;
+  --yellow: #F4C430;
+  --yellow-soft: #FCE99B;
+  --purple: #6B46C1;
+  --green: #4A9B6E;
+  --navy: #1B2A41;
+  --rule: rgba(36, 28, 21, 0.10);
+  --rule-strong: rgba(36, 28, 21, 0.18);
+  --shadow-sm: 0 1px 2px rgba(36,28,21,0.06);
+  --shadow-md: 0 2px 6px rgba(36,28,21,0.08), 0 8px 24px rgba(36,28,21,0.06);
+  --font-display: 'Nunito', 'Nunito Sans', system-ui, sans-serif;
+  --font-body: 'Lora', Georgia, 'Times New Roman', serif;
+  --radius: 14px;
+  --radius-lg: 22px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--cream);
+  line-height: 1.5;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+#mount {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--cream);
+  position: relative;
+}
+@media (min-width: 720px) {
+  body { background: #ECE6DA; }
+  #mount {
+    margin-top: 32px; margin-bottom: 32px;
+    min-height: calc(100vh - 64px);
+    box-shadow: var(--shadow-md);
+    border-radius: 24px; overflow: hidden;
+  }
+}
+
+/* Chrome */
+.top-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px 10px;
+  font-family: var(--font-display);
+  border-bottom: 1px solid var(--rule);
+  background: var(--cream);
+}
+.top-bar .back {
+  width: 36px; height: 36px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  border: 0;
+  font-size: 18px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.top-bar .entered {
+  flex: 1;
+  display: flex; flex-direction: column;
+}
+.top-bar .entered-label {
+  font-size: 11px; font-weight: 700;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.top-bar .entered-term {
+  font-size: 15px; font-weight: 800;
+  color: var(--ink);
+}
+.top-bar .entered-term select {
+  font: inherit; font-weight: 800;
+  color: var(--purple);
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px dashed var(--purple);
+  cursor: pointer;
+  padding: 0 2px 1px;
+}
+
+.stage {
+  position: relative;
+  height: calc(100vh - 56px - 76px);
+  min-height: 480px;
+  overflow: hidden;
+  touch-action: none;
+}
+@media (min-width: 720px) {
+  .stage { height: 640px; }
+}
+
+.bottom-cta {
+  position: absolute;
+  bottom: 16px; left: 16px; right: 16px;
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+  font-family: var(--font-display);
+  z-index: 10;
+}
+.bottom-cta .cta-label {
+  font-size: 11px; font-weight: 700;
+  color: rgba(250,247,242,0.6);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.bottom-cta .cta-term {
+  flex: 1;
+  font-size: 16px; font-weight: 800;
+  color: var(--cream);
+}
+.bottom-cta .cta-arrow {
+  background: var(--yellow);
+  color: var(--ink);
+  width: 32px; height: 32px;
+  border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+}
+
+/* Tooltip (definition on hover/tap) */
+.tooltip {
+  position: absolute;
+  background: var(--navy);
+  color: var(--cream);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 220px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .15s, transform .15s;
+  z-index: 8;
+  box-shadow: var(--shadow-md);
+}
+.tooltip.visible { opacity: 1; transform: translateY(0); }
+.tooltip .t-label {
+  font-family: var(--font-display);
+  font-weight: 800; font-size: 11px;
+  color: var(--yellow);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+/* ─── Variant A — Ego-centric ─── */
+.v-a .a-stage {
+  position: relative;
+  width: 100%; height: 100%;
+}
+.v-a .a-edges {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.v-a .a-node {
+  position: absolute;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid var(--rule-strong);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  cursor: pointer;
+  transition: left .45s cubic-bezier(.5,.05,.25,1), top .45s cubic-bezier(.5,.05,.25,1), width .35s ease, height .35s ease, background .2s, color .2s, border-color .2s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.v-a .a-node.focus {
+  background: var(--yellow);
+  border-color: var(--navy);
+  color: var(--ink);
+  box-shadow: 0 0 0 8px rgba(244,196,48,0.18);
+  z-index: 4;
+}
+.v-a .a-node.neighbor {
+  background: #fff;
+  border-color: var(--rule-strong);
+  color: var(--ink);
+}
+.v-a .a-node.neighbor:hover { border-color: var(--purple); }
+.v-a .a-node .a-name { padding: 4px 10px; }
+
+/* Edge labels (variant A) */
+.v-a .edge-label {
+  position: absolute;
+  background: var(--cream-2);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  transition: left .45s cubic-bezier(.5,.05,.25,1), top .45s cubic-bezier(.5,.05,.25,1);
+}
+
+/* ─── Variant B — Cartographic ─── */
+.v-b .b-viewport {
+  position: relative; width: 100%; height: 100%;
+  overflow: hidden;
+  cursor: grab;
+}
+.v-b .b-viewport.dragging { cursor: grabbing; }
+.v-b .b-canvas {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform-origin: center center;
+  transform: translate(-50%, -50%) scale(1);
+  width: 600px; height: 700px;
+}
+.v-b .b-canvas svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v-b .b-node {
+  position: absolute;
+  width: 84px; height: 84px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid var(--rule-strong);
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.v-b .b-node.active {
+  background: var(--yellow);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 6px rgba(244,196,48,0.22);
+}
+.v-b .b-node.highlighted {
+  border-color: var(--purple);
+}
+.v-b .b-node.dimmed { opacity: 0.32; }
+.v-b .b-edge { stroke: rgba(36,28,21,0.18); stroke-width: 1.4; fill: none; transition: stroke .15s, stroke-width .15s, opacity .15s; }
+.v-b .b-edge.highlighted { stroke: var(--purple); stroke-width: 2.4; }
+.v-b .b-edge.dimmed { opacity: 0.18; }
+
+.zoom-controls {
+  position: absolute;
+  top: 14px; right: 14px;
+  display: flex; flex-direction: column;
+  gap: 6px;
+  z-index: 8;
+}
+.zoom-controls button {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--rule-strong);
+  background: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── Variant C — Sequential spotlight ─── */
+.v-c .c-stage {
+  position: relative;
+  width: 100%; height: 100%;
+  padding: 24px 22px;
+  display: flex; flex-direction: column;
+  gap: 14px;
+}
+.v-c .c-spotlight {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.v-c .c-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background: radial-gradient(circle at center, rgba(244,196,48,0.20) 0%, transparent 60%);
+  pointer-events: none;
+}
+.v-c .c-term {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  position: relative;
+  z-index: 1;
+}
+.v-c .c-in-a-line {
+  font-family: var(--font-body);
+  font-size: 17px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+  margin-top: 14px;
+  position: relative;
+  z-index: 1;
+}
+.v-c .c-neighbor-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 1;
+}
+.v-c .c-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 0 4px;
+}
+.v-c .c-chip {
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.v-c .c-chip:hover { border-color: var(--purple); }
+.v-c .c-chip .rel {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--cream-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.v-c .c-breadcrumb {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-faint);
+  align-items: center;
+}
+.v-c .c-breadcrumb span { padding: 0 2px; }
+.v-c .c-breadcrumb a { color: var(--purple); text-decoration: none; cursor: pointer; }
+.v-c .c-breadcrumb a.current { color: var(--ink); pointer-events: none; }
+
+/* Floating switcher */
+#switcher {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 999px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  max-width: calc(100vw - 24px);
+}
+#switcher button {
+  background: transparent;
+  border: 0;
+  color: var(--cream);
+  width: 32px; height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+}
+#switcher button:hover { background: rgba(255,255,255,0.1); }
+#switcher .label {
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-align: center;
+}
+#switcher .label .variant-key { color: var(--yellow); margin-right: 5px; }
+</style>
+</head>
+<body>
+<div id="mount"></div>
+<div id="switcher">
+  <button id="prev" aria-label="Previous variant">‹</button>
+  <div class="label" id="switcher-label"></div>
+  <button id="next" aria-label="Next variant">›</button>
+</div>
+
+<script>
+/* === Fake data — seeded from R1 inventory, 10 concepts, ~14 edges === */
+const CONCEPTS = {
+  llm:          { name: "LLM",            line: "A type of AI that produces text by predicting the next likely word." },
+  training:     { name: "Training",       line: "Feeding data through a model so it can learn patterns." },
+  model:        { name: "Model",          line: "The brain of an AI system — what's produced when training finishes." },
+  parameters:   { name: "Parameters",     line: "The knobs the model turns internally to make its predictions." },
+  weights:      { name: "Weights",        line: "The strength of connections between neurons in a model." },
+  hallucination:{ name: "Hallucination",  line: "When the model states something false as if it were true." },
+  prompt:       { name: "Prompt",         line: "The instruction or question you give to the model." },
+  inference:    { name: "Inference",      line: "Running the model to produce an output." },
+  transformer:  { name: "Transformer",    line: "The architecture behind modern language models." },
+  neural_net:   { name: "Neural network", line: "A model inspired by the structure of the brain." },
+};
+
+// edges: from, to, label
+const EDGES = [
+  ['llm', 'model',         'is a'],
+  ['llm', 'transformer',   'uses'],
+  ['llm', 'training',      'comes from'],
+  ['llm', 'hallucination', 'can cause'],
+  ['llm', 'prompt',        'responds to'],
+  ['llm', 'inference',     'runs as'],
+  ['training', 'weights',  'adjusts'],
+  ['training', 'parameters','optimises'],
+  ['transformer', 'neural_net', 'is a'],
+  ['model', 'parameters',  'contains'],
+  ['model', 'weights',     'contains'],
+  ['hallucination', 'inference', 'emerges in'],
+  ['prompt', 'inference',  'guides'],
+];
+
+// helper: neighbors of a node
+const NEIGHBORS = {};
+for (const k of Object.keys(CONCEPTS)) NEIGHBORS[k] = [];
+for (const [a, b, label] of EDGES) {
+  NEIGHBORS[a].push({ key: b, label });
+  NEIGHBORS[b].push({ key: a, label: reverseLabel(label) });
+}
+function reverseLabel(l) {
+  const m = {
+    'is a': 'type of',
+    'uses': 'used by',
+    'comes from': 'produces',
+    'can cause': 'caused by',
+    'responds to': 'answered by',
+    'runs as': 'is how',
+    'adjusts': 'adjusted by',
+    'optimises': 'optimised by',
+    'contains': 'inside',
+    'emerges in': 'shows during',
+    'guides': 'guided by',
+  };
+  return m[l] || l;
+}
+
+/* === Chrome: top bar + bottom CTA, shared across variants === */
+function topBar(entryKey) {
+  const opts = Object.keys(CONCEPTS).map(k =>
+    `<option value="${k}"${k === entryKey ? ' selected' : ''}>${CONCEPTS[k].name}</option>`
+  ).join('');
+  return `
+  <div class="top-bar">
+    <button class="back" aria-label="Back to entry">‹</button>
+    <div class="entered">
+      <span class="entered-label">Entered from</span>
+      <span class="entered-term">
+        <select id="entry-picker">${opts}</select>
+      </span>
+    </div>
+  </div>`;
+}
+
+function bottomCTA(focusKey) {
+  return `
+  <a class="bottom-cta" href="#" data-focus="${focusKey}">
+    <div>
+      <div class="cta-label">Open entry</div>
+      <div class="cta-term">${CONCEPTS[focusKey].name}</div>
+    </div>
+    <div class="cta-arrow">→</div>
+  </a>`;
+}
+
+/* === Variant A — Ego-centric (focus + ring) === */
+function makeVariantA(initialFocus) {
+  const state = { focus: initialFocus };
+  function render() {
+    const focus = state.focus;
+    const neighbors = NEIGHBORS[focus];
+    const stage = document.querySelector('.v-a .a-stage');
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const cx = w / 2, cy = h / 2;
+    const ringR = Math.min(w, h) * 0.36;
+    const focusR = 50;
+    const neighborR = 36;
+
+    // edges (svg)
+    const edgesSvg = stage.querySelector('.a-edges');
+    const lines = neighbors.map((n, i) => {
+      const angle = (i * 2 * Math.PI / neighbors.length) - Math.PI / 2;
+      const nx = cx + Math.cos(angle) * ringR;
+      const ny = cy + Math.sin(angle) * ringR;
+      const midX = (cx + nx) / 2;
+      const midY = (cy + ny) / 2;
+      const labelText = `<foreignObject x="${midX - 40}" y="${midY - 9}" width="80" height="18">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="edge-label" style="position: static; text-align: center;">${n.label}</div>
+      </foreignObject>`;
+      return `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="rgba(36,28,21,0.18)" stroke-width="1.4"/>
+              ${labelText}`;
+    }).join('');
+    edgesSvg.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${lines}</svg>`;
+
+    // nodes (divs)
+    const existing = new Map();
+    stage.querySelectorAll('.a-node').forEach(el => existing.set(el.dataset.key, el));
+    const wanted = new Set([focus, ...neighbors.map(n => n.key)]);
+
+    // remove nodes no longer wanted
+    existing.forEach((el, key) => {
+      if (!wanted.has(key)) {
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.5)';
+        setTimeout(() => el.remove(), 350);
+      }
+    });
+
+    // place focus
+    let focusEl = existing.get(focus);
+    if (!focusEl) {
+      focusEl = document.createElement('div');
+      focusEl.className = 'a-node focus';
+      focusEl.dataset.key = focus;
+      focusEl.innerHTML = `<span class="a-name">${CONCEPTS[focus].name}</span>`;
+      stage.appendChild(focusEl);
+    }
+    focusEl.className = 'a-node focus';
+    focusEl.style.width = (focusR * 2) + 'px';
+    focusEl.style.height = (focusR * 2) + 'px';
+    focusEl.style.left = (cx - focusR) + 'px';
+    focusEl.style.top = (cy - focusR) + 'px';
+    focusEl.style.fontSize = '16px';
+
+    // place neighbors
+    neighbors.forEach((n, i) => {
+      const angle = (i * 2 * Math.PI / neighbors.length) - Math.PI / 2;
+      const nx = cx + Math.cos(angle) * ringR;
+      const ny = cy + Math.sin(angle) * ringR;
+      let el = existing.get(n.key);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'a-node neighbor';
+        el.dataset.key = n.key;
+        el.innerHTML = `<span class="a-name">${CONCEPTS[n.key].name}</span>`;
+        stage.appendChild(el);
+      }
+      el.className = 'a-node neighbor';
+      el.style.width = (neighborR * 2) + 'px';
+      el.style.height = (neighborR * 2) + 'px';
+      el.style.left = (nx - neighborR) + 'px';
+      el.style.top = (ny - neighborR) + 'px';
+      el.style.fontSize = '13px';
+      el.onclick = () => { state.focus = n.key; render(); updateCTA(); };
+    });
+  }
+  function updateCTA() {
+    const cta = document.querySelector('.bottom-cta');
+    if (cta) {
+      cta.dataset.focus = state.focus;
+      cta.querySelector('.cta-term').textContent = CONCEPTS[state.focus].name;
+    }
+  }
+  function mount() {
+    const stage = document.createElement('div');
+    stage.className = 'a-stage';
+    const edges = document.createElement('div');
+    edges.className = 'a-edges';
+    stage.appendChild(edges);
+    return stage;
+  }
+  return { mount, render };
+}
+
+/* === Variant B — Cartographic (fixed layout, pan/zoom) === */
+// pre-computed layout positions in a 600x700 canvas
+const LAYOUT_B = {
+  llm:           { x: 300, y: 350 },
+  model:         { x: 470, y: 220 },
+  training:      { x: 130, y: 200 },
+  parameters:    { x: 90,  y: 420 },
+  weights:       { x: 230, y: 540 },
+  hallucination: { x: 480, y: 540 },
+  prompt:        { x: 460, y: 60  },
+  inference:     { x: 540, y: 410 },
+  transformer:   { x: 170, y: 80  },
+  neural_net:    { x: 60,  y: 60  },
+};
+function makeVariantB(initialFocus) {
+  const state = { focus: initialFocus || 'llm', zoom: 0.7, tx: 0, ty: 0 };
+  function render() {
+    const viewport = document.querySelector('.v-b .b-viewport');
+    const canvas = viewport.querySelector('.b-canvas');
+    // edges
+    const edgesHtml = EDGES.map(([a, b]) => {
+      const A = LAYOUT_B[a], B = LAYOUT_B[b];
+      return `<line class="b-edge" data-a="${a}" data-b="${b}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`;
+    }).join('');
+    // nodes
+    const nodesHtml = Object.entries(LAYOUT_B).map(([key, pos]) => {
+      return `<div class="b-node" data-key="${key}" style="left:${pos.x}px; top:${pos.y}px;">${CONCEPTS[key].name}</div>`;
+    }).join('');
+    canvas.innerHTML = `<svg viewBox="0 0 600 700">${edgesHtml}</svg>${nodesHtml}`;
+    applyTransform();
+    bindInteractions();
+    applyHighlight();
+  }
+  function applyTransform() {
+    const canvas = document.querySelector('.v-b .b-canvas');
+    canvas.style.transform = `translate(calc(-50% + ${state.tx}px), calc(-50% + ${state.ty}px)) scale(${state.zoom})`;
+  }
+  function applyHighlight() {
+    const f = state.focus;
+    const neighborKeys = new Set(NEIGHBORS[f].map(n => n.key));
+    document.querySelectorAll('.v-b .b-node').forEach(el => {
+      const k = el.dataset.key;
+      el.classList.toggle('active', k === f);
+      el.classList.toggle('highlighted', neighborKeys.has(k) && k !== f);
+      el.classList.toggle('dimmed', k !== f && !neighborKeys.has(k));
+    });
+    document.querySelectorAll('.v-b .b-edge').forEach(el => {
+      const a = el.dataset.a, b = el.dataset.b;
+      const onPath = (a === f || b === f);
+      el.classList.toggle('highlighted', onPath);
+      el.classList.toggle('dimmed', !onPath);
+    });
+  }
+  function bindInteractions() {
+    const viewport = document.querySelector('.v-b .b-viewport');
+    // pointer pan
+    let dragging = false; let lastX = 0, lastY = 0;
+    let pointers = new Map();
+    let pinchStartDist = 0; let pinchStartZoom = 1;
+    viewport.onpointerdown = (e) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        if (e.target.classList.contains('b-node')) return; // let click fire
+        dragging = true;
+        lastX = e.clientX; lastY = e.clientY;
+        viewport.classList.add('dragging');
+        viewport.setPointerCapture(e.pointerId);
+      } else if (pointers.size === 2) {
+        const [p1, p2] = [...pointers.values()];
+        pinchStartDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        pinchStartZoom = state.zoom;
+        dragging = false;
+      }
+    };
+    viewport.onpointermove = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [p1, p2] = [...pointers.values()];
+        const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        const ratio = dist / (pinchStartDist || 1);
+        state.zoom = Math.max(0.4, Math.min(2.4, pinchStartZoom * ratio));
+        applyTransform();
+      } else if (dragging) {
+        state.tx += (e.clientX - lastX);
+        state.ty += (e.clientY - lastY);
+        lastX = e.clientX; lastY = e.clientY;
+        applyTransform();
+      }
+    };
+    const endPointer = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchStartDist = 0;
+      if (pointers.size === 0) { dragging = false; viewport.classList.remove('dragging'); }
+    };
+    viewport.onpointerup = endPointer;
+    viewport.onpointercancel = endPointer;
+    viewport.onwheel = (e) => {
+      e.preventDefault();
+      const delta = -Math.sign(e.deltaY) * 0.12;
+      state.zoom = Math.max(0.4, Math.min(2.4, state.zoom + delta));
+      applyTransform();
+    };
+    // node clicks
+    document.querySelectorAll('.v-b .b-node').forEach(el => {
+      el.onclick = () => {
+        state.focus = el.dataset.key;
+        applyHighlight();
+        const cta = document.querySelector('.bottom-cta');
+        if (cta) {
+          cta.dataset.focus = state.focus;
+          cta.querySelector('.cta-term').textContent = CONCEPTS[state.focus].name;
+        }
+        showTooltip(el);
+      };
+    });
+    // zoom buttons
+    document.querySelector('.zoom-in').onclick = () => { state.zoom = Math.min(2.4, state.zoom + 0.18); applyTransform(); };
+    document.querySelector('.zoom-out').onclick = () => { state.zoom = Math.max(0.4, state.zoom - 0.18); applyTransform(); };
+  }
+  function showTooltip(nodeEl) {
+    let tt = document.querySelector('.tooltip');
+    if (!tt) {
+      tt = document.createElement('div');
+      tt.className = 'tooltip';
+      document.querySelector('.stage').appendChild(tt);
+    }
+    const k = nodeEl.dataset.key;
+    tt.innerHTML = `<div class="t-label">In a line</div>${CONCEPTS[k].line}`;
+    const stageRect = document.querySelector('.stage').getBoundingClientRect();
+    const r = nodeEl.getBoundingClientRect();
+    tt.style.left = (r.left + r.width / 2 - stageRect.left - 110) + 'px';
+    tt.style.top = (r.top - stageRect.top + r.height + 8) + 'px';
+    tt.classList.add('visible');
+    clearTimeout(window.__ttTimer);
+    window.__ttTimer = setTimeout(() => tt.classList.remove('visible'), 2400);
+  }
+  function mount() {
+    const viewport = document.createElement('div');
+    viewport.className = 'b-viewport';
+    const canvas = document.createElement('div');
+    canvas.className = 'b-canvas';
+    viewport.appendChild(canvas);
+    const controls = document.createElement('div');
+    controls.className = 'zoom-controls';
+    controls.innerHTML = `<button class="zoom-in" aria-label="Zoom in">+</button>
+                          <button class="zoom-out" aria-label="Zoom out">−</button>`;
+    viewport.appendChild(controls);
+    return viewport;
+  }
+  return { mount, render };
+}
+
+/* === Variant C — Sequential spotlight === */
+function makeVariantC(initialFocus) {
+  const state = { focus: initialFocus || 'llm', path: [initialFocus || 'llm'] };
+  function render() {
+    const root = document.querySelector('.v-c .c-stage');
+    const focus = state.focus;
+    const neighbors = NEIGHBORS[focus];
+    const breadcrumb = state.path.map((k, i) => {
+      const isLast = i === state.path.length - 1;
+      return `<a class="${isLast ? 'current' : ''}" data-key="${k}">${CONCEPTS[k].name}</a>${isLast ? '' : '<span>›</span>'}`;
+    }).join('');
+    const chips = neighbors.map(n =>
+      `<div class="c-chip" data-key="${n.key}">
+         <span class="rel">${n.label}</span>
+         ${CONCEPTS[n.key].name}
+       </div>`
+    ).join('');
+    root.innerHTML = `
+      <div class="c-breadcrumb">${breadcrumb}</div>
+      <div class="c-spotlight">
+        <div class="c-term">${CONCEPTS[focus].name}</div>
+        <div class="c-in-a-line">${CONCEPTS[focus].line}</div>
+      </div>
+      <div>
+        <div class="c-neighbor-label" style="margin-bottom:8px; text-align:center;">Related concepts</div>
+        <div class="c-chips">${chips}</div>
+      </div>
+    `;
+    root.querySelectorAll('.c-chip').forEach(el => {
+      el.onclick = () => {
+        state.focus = el.dataset.key;
+        state.path.push(state.focus);
+        render();
+        const cta = document.querySelector('.bottom-cta');
+        if (cta) {
+          cta.dataset.focus = state.focus;
+          cta.querySelector('.cta-term').textContent = CONCEPTS[state.focus].name;
+        }
+      };
+    });
+    root.querySelectorAll('.c-breadcrumb a:not(.current)').forEach(el => {
+      el.onclick = () => {
+        const idx = state.path.indexOf(el.dataset.key);
+        state.path = state.path.slice(0, idx + 1);
+        state.focus = state.path[state.path.length - 1];
+        render();
+        const cta = document.querySelector('.bottom-cta');
+        if (cta) {
+          cta.dataset.focus = state.focus;
+          cta.querySelector('.cta-term').textContent = CONCEPTS[state.focus].name;
+        }
+      };
+    });
+  }
+  function mount() {
+    const stage = document.createElement('div');
+    stage.className = 'c-stage';
+    return stage;
+  }
+  return { mount, render };
+}
+
+/* === Switcher + variant wiring === */
+let currentVariant = null;
+let currentEntry = 'llm';
+
+function buildStage(letter, entry) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'v-' + letter.toLowerCase();
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  wrapper.appendChild(stage);
+  return { wrapper, stage };
+}
+
+const VARIANTS = [
+  { key: 'A', name: 'Ego-centric · focus-ring', make: makeVariantA },
+  { key: 'B', name: 'Cartographic · pan & zoom', make: makeVariantB },
+  { key: 'C', name: 'Sequential · spotlight', make: makeVariantC },
+];
+
+const mount = document.getElementById('mount');
+const label = document.getElementById('switcher-label');
+const params = new URLSearchParams(location.search);
+let currentKey = params.get('variant') || 'A';
+let idx = Math.max(0, VARIANTS.findIndex(v => v.key === currentKey));
+
+function applyVariant() {
+  const v = VARIANTS[idx];
+  mount.innerHTML = '';
+  const top = document.createElement('div');
+  top.innerHTML = topBar(currentEntry);
+  const topEl = top.firstElementChild;
+  mount.appendChild(topEl);
+  const { wrapper, stage } = buildStage(v.key, currentEntry);
+  mount.appendChild(wrapper);
+  // bottom CTA
+  const ctaHost = document.createElement('div');
+  ctaHost.innerHTML = bottomCTA(currentEntry);
+  mount.appendChild(ctaHost.firstElementChild);
+  // mount variant into stage
+  currentVariant = v.make(currentEntry);
+  stage.appendChild(currentVariant.mount());
+  currentVariant.render();
+  label.innerHTML = `<span class="variant-key">${v.key}</span>${v.name}`;
+  const url = new URL(location);
+  url.searchParams.set('variant', v.key);
+  history.replaceState(null, '', url);
+  // entry picker
+  document.getElementById('entry-picker').onchange = (e) => {
+    currentEntry = e.target.value;
+    applyVariant();
+  };
+}
+
+function cycle(delta) {
+  idx = (idx + delta + VARIANTS.length) % VARIANTS.length;
+  applyVariant();
+}
+document.getElementById('prev').addEventListener('click', () => cycle(-1));
+document.getElementById('next').addEventListener('click', () => cycle(1));
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT')) return;
+  if (e.key === 'ArrowLeft') cycle(-1);
+  else if (e.key === 'ArrowRight') cycle(1);
+});
+
+applyVariant();
+</script>
+</body>
+</html>
